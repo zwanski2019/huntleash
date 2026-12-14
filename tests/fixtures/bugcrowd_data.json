@@ -1,0 +1,6 @@
+[
+  {"name": "Coin Data API", "url": "https://bugcrowd.com/engagements/coindata-mbb",
+   "targets": {
+     "in_scope": [{"type": "api", "target": "http://data-api.coin.example/", "uri": "http://data-api.coin.example/", "name": "Data API", "ipAddress": ""}],
+     "out_of_scope": [{"type": "website", "target": "https://www.coin.example/", "uri": "https://www.coin.example/", "name": "site", "ipAddress": ""}]}}
+]

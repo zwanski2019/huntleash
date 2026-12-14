@@ -1,0 +1,8 @@
+[
+  {"id": "cloudy", "name": "Cloudy", "public": true,
+   "targets": {
+     "in_scope": [{"target": "https://cockpit.cloudy.example/", "type": "web-application"},
+                  {"target": "Any resource created by the Hunter in eu-west-2", "type": "other"}],
+     "out_of_scope": [{"target": "Other subdomains on cloudy.example (wiki.cloudy.example, fr.cloudy.example)", "type": "other"},
+                      {"target": "Denial of service attacks", "type": "other"}]}}
+]

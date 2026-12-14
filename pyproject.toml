@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "huntleash"
+version = "0.1.0"
+description = "Scope firewall for AI hacking agents: live bug bounty scope enforced at the hook, the proxy and MCP."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Mohamed Zwanski", email = "53589819+zwanski2019@users.noreply.github.com" }]
+keywords = ["bug-bounty", "scope", "ai-agents", "claude-code", "mcp", "hackerone", "bugcrowd", "pentest", "guardrails"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+proxy = ["mitmproxy>=10"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+huntleash = "huntleash.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/zwanski2019/huntleash"
+Issues = "https://github.com/zwanski2019/huntleash/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/huntleash"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]

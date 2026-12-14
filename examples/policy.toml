@@ -1,0 +1,12 @@
+# Hand-written policy. Use with: HUNTLEASH_POLICY=examples/policy.toml huntleash check www.target.example
+default = "deny"            # anything not listed is out of scope
+resolve = true              # DNS checks: CNAME to third parties, internal IPs, OOS IP ranges
+wildcard_includes_apex = false
+
+[program.target-vdp]
+platform = "manual"
+url = "https://target.example/security"
+in = ["*.target.example", "https://partners.target.example/api/", "198.51.100.0/24"]
+out = ["admin.target.example", "*.corp.target.example", "198.51.100.7", "No denial of service", "No social engineering"]
+headers = { "X-Bug-Bounty" = "your-username" }
+rate_limit_rps = 5

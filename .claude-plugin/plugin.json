@@ -1,0 +1,9 @@
+{
+  "name": "huntleash",
+  "version": "0.1.0",
+  "description": "Scope firewall for AI hacking agents: blocks out-of-scope targets before Claude Code runs a tool.",
+  "author": { "name": "Mohamed Zwanski", "url": "https://github.com/zwanski2019" },
+  "homepage": "https://github.com/zwanski2019/huntleash",
+  "license": "MIT",
+  "keywords": ["bug-bounty", "scope", "security", "guardrails"]
+}

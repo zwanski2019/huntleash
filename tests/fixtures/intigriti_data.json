@@ -1,0 +1,8 @@
+[
+  {"id": "x1", "name": "Vault Program", "company_handle": "vaultco", "handle": "vaultprogram",
+   "url": "https://www.intigriti.com/programs/vaultco/vaultprogram/detail",
+   "targets": {
+     "in_scope": [{"type": "url", "endpoint": "<your-own-account>.vault.example", "description": "own account", "impact": "Tier 1"},
+                  {"type": "url", "endpoint": "https://events.vault.example/api/", "description": "api", "impact": "Tier 1"}],
+     "out_of_scope": [{"type": "url", "endpoint": "status.vault.example", "description": "", "impact": ""}]}}
+]

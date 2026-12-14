@@ -1,0 +1,16 @@
+[
+  {"handle": "acme", "name": "Acme", "url": "https://hackerone.com/acme", "offers_bounties": true,
+   "targets": {
+     "in_scope": [
+       {"asset_identifier": "*.acme.com", "asset_type": "WILDCARD", "eligible_for_bounty": true, "eligible_for_submission": true, "instruction": "Use X-HackerOne-Research header"},
+       {"asset_identifier": "api.acme.io", "asset_type": "URL", "eligible_for_bounty": true, "eligible_for_submission": true, "instruction": ""},
+       {"asset_identifier": "https://partners.acme.net/portal/", "asset_type": "URL", "eligible_for_bounty": true, "eligible_for_submission": true, "instruction": ""},
+       {"asset_identifier": "203.0.113.0/24", "asset_type": "CIDR", "eligible_for_bounty": false, "eligible_for_submission": true, "instruction": ""},
+       {"asset_identifier": "com.acme.app", "asset_type": "GOOGLE_PLAY_APP_ID", "eligible_for_bounty": true, "eligible_for_submission": true, "instruction": ""}
+     ],
+     "out_of_scope": [
+       {"asset_identifier": "blog.acme.com", "asset_type": "URL", "eligible_for_bounty": false, "eligible_for_submission": false, "instruction": ""},
+       {"asset_identifier": "*.corp.acme.com", "asset_type": "WILDCARD", "eligible_for_bounty": false, "eligible_for_submission": false, "instruction": ""},
+       {"asset_identifier": "203.0.113.66", "asset_type": "IP_ADDRESS", "eligible_for_bounty": false, "eligible_for_submission": false, "instruction": ""}
+     ]}}
+]

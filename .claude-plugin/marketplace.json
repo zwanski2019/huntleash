@@ -1,0 +1,11 @@
+{
+  "name": "huntleash",
+  "owner": { "name": "Mohamed Zwanski", "url": "https://github.com/zwanski2019" },
+  "plugins": [
+    {
+      "name": "huntleash",
+      "source": "./",
+      "description": "Scope firewall for AI hacking agents (PreToolUse hook + hunting skill)."
+    }
+  ]
+}
