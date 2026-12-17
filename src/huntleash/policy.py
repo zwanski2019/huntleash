@@ -5,8 +5,8 @@ from __future__ import annotations
 import fnmatch
 import ipaddress
 import json
-import posixpath
 import os
+import posixpath
 import re
 import socket
 from collections.abc import Callable, Iterable
@@ -39,7 +39,7 @@ def _canonical_scope_path(path: str) -> str | None:
         if re.search(r"%[0-9a-fA-F]{2}", path):
             return None
 
-    path = path.replace("\\\\", "/")
+    path = path.replace("\\", "/")
     if any(ord(char) < 0x20 or ord(char) == 0x7F for char in path):
         return None
     if not path.startswith("/"):
