@@ -19,6 +19,12 @@ from huntleash.policy import ALLOW, ASK, DENY, Policy, Program, rules_from_asset
         ("evil.example", DENY),
         ("acme.com", ASK),  # apex of *.acme.com is ambiguous
         ("https://partners.acme.net/portal/users", ALLOW),
+        ("https://partners.acme.net/portal/users/123", ALLOW),  # child path
+        ("https://partners.acme.net/portal/users-admin", DENY),  # prefix is not a path boundary
+        ("https://partners.acme.net/portal/users/../admin", DENY),  # dot-segment traversal
+        ("https://partners.acme.net/portal/users/%2e%2e/admin", DENY),  # encoded traversal
+        ("https://partners.acme.net/portal/users/%252e%252e/admin", DENY),  # double-encoded traversal
+        ("https://partners.acme.net/portal/users%2f..%2fadmin", DENY),  # encoded separators
         ("https://partners.acme.net/admin", DENY),  # outside allowed path
         ("partners.acme.net", ASK),  # host-wide action vs path-limited scope
     ],
