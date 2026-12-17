@@ -108,3 +108,19 @@ Public scope data comes from [arkadiyt/bounty-targets-data](https://github.com/a
 ## License
 
 MIT © Mohamed Zwanski ([@zwanski2019](https://github.com/zwanski2019))
+
+## Authorization and operational limits
+
+huntleash is a technical enforcement layer, not a substitute for reading the current program policy or obtaining permission. Import fresh scope before each engagement, verify asset ownership and exclusions, and treat ambiguous decisions as a reason to stop and ask a human. Free-text restrictions are retained as notes and are not automatically enforced; review them before testing.
+
+Use the hook and network proxy together where possible: command inspection cannot observe every runtime request, while a proxy cannot inspect traffic that bypasses it. Do not assume an agent is contained if it can use an unmonitored network path. Validate deployment and routing in a controlled environment before relying on it for an engagement.
+
+## Contributing and reporting
+
+Contributions should include regression tests for allow, deny, and ask outcomes, including URL normalization and redirect cases. For security reports, use private vulnerability reporting where available and include a minimal sanitized reproducer. Do not disclose bypass details publicly before a fix is available.
+
+## Project discovery
+
+**Suggested GitHub topics:** scope-enforcement, bug-bounty, ai-agents, mcp, claude-code, mitmproxy, python, application-security
+
+For issues, include a minimal reproduction, expected versus actual behavior, relevant version information, and sanitized evidence. Please read the license before reuse or redistribution.
