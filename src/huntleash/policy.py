@@ -5,18 +5,48 @@ from __future__ import annotations
 import fnmatch
 import ipaddress
 import json
+import posixpath
 import os
 import re
 import socket
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from urllib.parse import unquote
 
 from .normalize import Target, normalize_host, parse_target, registrable_domain
 
 ALLOW, DENY, ASK = "allow", "deny", "ask"
 
 Resolver = Callable[[str], tuple[str, list[str], list[str]]]
+
+
+def _canonical_scope_path(path: str) -> str | None:
+    """Canonicalise a URL path for conservative scope-prefix matching.
+
+    Decode percent-encoding repeatedly so encoded separators and traversal
+    markers cannot bypass a path rule. Dot segments and malformed or
+    excessively nested encodings fail closed rather than being guessed at.
+    """
+    for _ in range(8):
+        if re.search(r"%(?![0-9a-fA-F]{2})", path):
+            return None
+        decoded = unquote(path)
+        if decoded == path:
+            break
+        path = decoded
+    else:
+        if re.search(r"%[0-9a-fA-F]{2}", path):
+            return None
+
+    path = path.replace("\\\\", "/")
+    if any(ord(char) < 0x20 or ord(char) == 0x7F for char in path):
+        return None
+    if not path.startswith("/"):
+        path = "/" + path
+    if any(segment in (".", "..") for segment in path.split("/")):
+        return None
+    return posixpath.normpath(path)
 
 
 @dataclass
@@ -45,7 +75,14 @@ class Rule:
         if self.port is not None and t.port is not None and t.port != self.port:
             return False
         if self.kind == "url" and self.path not in ("", "/"):
-            return t.scheme is not None and t.path.startswith(self.path)
+            if t.scheme is None:
+                return False
+            target_path = _canonical_scope_path(t.path)
+            allowed_path = _canonical_scope_path(self.path)
+            if target_path is None or allowed_path is None:
+                return False
+            base = allowed_path.rstrip("/") or "/"
+            return base == "/" or target_path == base or target_path.startswith(base + "/")
         return True
 
     def path_limited(self) -> bool:
