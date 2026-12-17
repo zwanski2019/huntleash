@@ -124,3 +124,10 @@ Contributions should include regression tests for allow, deny, and ask outcomes,
 **Suggested GitHub topics:** scope-enforcement, bug-bounty, ai-agents, mcp, claude-code, mitmproxy, python, application-security
 
 For issues, include a minimal reproduction, expected versus actual behavior, relevant version information, and sanitized evidence. Please read the license before reuse or redistribution.
+
+## Refreshing scope safely
+
+- **Read the complete program policy directly.** Imported free-text instructions may be truncated or omitted, and notes shown by `scope show` may also be truncated. Do not rely on imported notes as a complete record of restrictions; review the current program page, exclusions, and testing rules before every engagement.
+- **Force a fresh scope download when needed.** Public scope imports may reuse a local cache for up to six hours. To force a fresh download, remove the relevant `{platform}_data.json` file from the cache directory (default `~/.cache/huntleash`, or the directory configured by `HUNTLEASH_CACHE`) before importing. Always compare the result with the live program page.
+- **Reapply manual controls after re-import.** Importing replaces the stored program entry. Re-add and verify any manual out-of-scope exclusions, required headers, and rate limits with `scope add-out`, `scope header`, `scope rate`, and `scope show` after each refresh.
+- **Restart the proxy after policy changes.** The running proxy loads its policy at startup. Stop and restart it after importing or editing scope, then verify the active routing and policy before sending target traffic.
