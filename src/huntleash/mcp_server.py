@@ -13,6 +13,10 @@ try:  # MCP Python SDK v2
 except ImportError:  # pragma: no cover - SDK v1
     from mcp.server.fastmcp import FastMCP as _Server  # type: ignore[no-redef]
 
+from . import __version__
+
+_VERSION = {"version": __version__} if _Server.__name__ == "MCPServer" else {}
+
 INSTRUCTIONS = (
     "huntleash enforces bug bounty scope. Call check_target before touching any host, URL or IP, "
     "and check_command before running a network tool. A deny is final: never retry the same target "
@@ -20,7 +24,7 @@ INSTRUCTIONS = (
     "machine-checkable (banned vuln classes, test-account rules)."
 )
 
-server = _Server("huntleash", instructions=INSTRUCTIONS)
+server = _Server("huntleash", instructions=INSTRUCTIONS, **_VERSION)
 
 
 def _policy() -> Policy:

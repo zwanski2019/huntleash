@@ -64,3 +64,13 @@ def test_h1_api_payload():
     pol = Policy(programs=[program_from_h1_api("priv", payload)])
     assert pol.decide("app.priv.example").verdict == ALLOW
     assert pol.decide("legacy.priv.example").verdict == DENY
+
+
+def test_search_programs(fix_dir):
+    from huntleash.importers import search_programs
+
+    hits = search_programs("acme", data_dir=str(fix_dir))
+    assert hits[0]["platform"] == "hackerone" and hits[0]["handle"] == "acme" and hits[0]["match"] == "name"
+    by_asset = search_programs("coin.example", data_dir=str(fix_dir))
+    assert [(h["platform"], h["match"]) for h in by_asset] == [("bugcrowd", "asset")]
+    assert search_programs("nothing-like-this", data_dir=str(fix_dir)) == []

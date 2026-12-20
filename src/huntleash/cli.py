@@ -13,7 +13,7 @@ from pathlib import Path
 from . import __version__
 from .evidence import verify
 from .extract import extract_from_command
-from .importers import import_btd, import_h1_api
+from .importers import PLATFORMS, import_btd, import_h1_api, platform_name, search_programs
 from .policy import Policy, Program, find_policy_path, rules_from_asset
 
 DEFAULT_POLICY = Path(".huntleash/policy.json")
@@ -117,11 +117,20 @@ def cmd_mcp(args) -> int:
     return 0
 
 
+def _find_mitmdump() -> str | None:
+    """mitmdump on PATH, or next to this Python (uv tool / pipx keep extras' scripts in the tool venv)."""
+    found = shutil.which("mitmdump")
+    if found:
+        return found
+    local = Path(sys.executable).parent / ("mitmdump.exe" if os.name == "nt" else "mitmdump")
+    return str(local) if local.is_file() else None
+
+
 def cmd_proxy(args) -> int:
-    mitmdump = shutil.which("mitmdump")
+    mitmdump = _find_mitmdump()
     if not mitmdump:
         print(
-            "mitmproxy is not installed: pipx inject huntleash mitmproxy  (or pip install 'huntleash[proxy]')",
+            "mitmproxy is not installed: pipx inject huntleash mitmproxy  (or uv tool install 'huntleash[proxy] @ git+https://github.com/zwanski2019/huntleash')",
             file=sys.stderr,
         )
         return 2
@@ -141,6 +150,64 @@ def cmd_proxy(args) -> int:
 def cmd_verify_log(args) -> int:
     ok, _, msg = verify(args.log)
     print(msg)
+    return 0 if ok else 1
+
+
+def cmd_search(args) -> int:
+    plats = tuple(platform_name(p) for p in args.platform) if args.platform else PLATFORMS
+    hits = search_programs(args.term, plats, args.data_dir, args.limit)
+    if not hits:
+        print(f"no public program matches {args.term!r}")
+        return 1
+    for h in hits:
+        money = {True: "$", False: "vdp", None: ""}[h["bounty"]]
+        print(
+            f"{h['platform']:10} {h['handle']:40} {money:4} {h['in_scope']:3} assets  ({h['match']}) {h['name'][:40]}"
+        )
+    print("\nload one with: huntleash import <platform> <handle>")
+    return 0
+
+
+def cmd_doctor(args) -> int:
+    """Show what huntleash will enforce from here, and what is missing."""
+    ok = True
+    path = Path(args.policy) if args.policy else find_policy_path()
+    if path is None or not path.exists():
+        print("[!!] no policy found here. Run: huntleash search <company>  then  huntleash import <platform> <handle>")
+        ok = False
+    else:
+        pol = Policy.load(path)
+        n_in = sum(len(p.in_scope) for p in pol.programs)
+        n_out = sum(len(p.out_of_scope) for p in pol.programs)
+        print(f"[ok] policy {path}: {len(pol.programs)} program(s), {n_in} in-scope / {n_out} out-of-scope rules")
+        for p in pol.programs:
+            extra = []
+            if p.rules.headers:
+                extra.append("headers " + ", ".join(p.rules.headers))
+            if p.rules.rate_limit_rps:
+                extra.append(f"{p.rules.rate_limit_rps} req/s")
+            print(f"     - {p.name} {'(' + '; '.join(extra) + ')' if extra else '(no headers or rate limit set)'}")
+        dns = "on" if pol.resolve else 'off (set "resolve": true in the policy)'
+        print(f"[{'ok' if pol.resolve else '--'}] DNS checks (CNAME to third parties, internal IPs): {dns}")
+    settings = [
+        Path(".claude/settings.json"),
+        Path(".claude/settings.local.json"),
+        Path.home() / ".claude/settings.json",
+    ]
+    hooked = any(s.is_file() and "huntleash" in s.read_text(errors="ignore") for s in settings)
+    print(
+        f"[{'ok' if hooked else '--'}] Claude Code hook: {'found in settings' if hooked else 'not found (huntleash init-claude, or install the plugin)'}"
+    )
+    try:
+        import mcp  # noqa: F401
+
+        print("[ok] MCP SDK installed: `huntleash mcp` works")
+    except ImportError:
+        print("[--] MCP SDK missing: pip install mcp")
+    print(
+        f"[{'ok' if _find_mitmdump() else '--'}] mitmproxy for `huntleash proxy`: "
+        f"{'installed' if _find_mitmdump() else 'missing (pipx inject huntleash mitmproxy)'}"
+    )
     return 0 if ok else 1
 
 
@@ -204,6 +271,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_verify_log)
 
     sub.add_parser("init-claude", help="print Claude Code hook + MCP config").set_defaults(fn=cmd_init_claude)
+
+    s = sub.add_parser("search", help="find a public program's handle by company name or asset")
+    s.add_argument("term")
+    s.add_argument("--platform", action="append", help="limit to a platform (repeatable)")
+    s.add_argument("--limit", type=int, default=20)
+    s.add_argument("--data-dir", help="directory with local bounty-targets-data JSON files")
+    s.set_defaults(fn=cmd_search)
+
+    sub.add_parser("doctor", help="check policy, hook, MCP and proxy setup").set_defaults(fn=cmd_doctor)
     return p
 
 

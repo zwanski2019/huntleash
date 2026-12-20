@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "huntleash"
-version = "0.1.0"
+version = "0.2.0"
 description = "Scope firewall for AI hacking agents: live bug bounty scope enforced at the hook, the proxy and MCP."
 readme = "README.md"
 license = "MIT"
@@ -16,11 +16,16 @@ classifiers = [
   "Topic :: Security",
   "Environment :: Console",
   "Intended Audience :: Information Technology",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
 ]
-dependencies = []
+dependencies = ["mcp>=1.2"]
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.2"]
 proxy = ["mitmproxy>=10"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
@@ -29,6 +34,7 @@ huntleash = "huntleash.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/zwanski2019/huntleash"
+Changelog = "https://github.com/zwanski2019/huntleash/blob/main/CHANGELOG.md"
 Issues = "https://github.com/zwanski2019/huntleash/issues"
 
 [tool.hatch.build.targets.wheel]

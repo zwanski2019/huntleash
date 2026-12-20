@@ -82,3 +82,15 @@ def test_evidence_tamper_detected(tmp_path):
     log.path.write_text("\n".join(lines) + "\n")
     ok, _, msg = verify(log.path)
     assert not ok and "line 2" in msg
+
+
+def test_cli_search_and_doctor(tmp_path, fix_dir, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("HUNTLEASH_POLICY", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert cli(["search", "vault", "--data-dir", str(fix_dir)]) == 0
+    assert "vaultprogram" in capsys.readouterr().out
+    assert cli(["doctor"]) == 1  # no policy yet
+    cli(["import", "hackerone", "acme", "--data", str(fix_dir / "hackerone_data.json")])
+    assert cli(["doctor"]) == 0
+    assert "hackerone:acme" in capsys.readouterr().out

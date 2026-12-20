@@ -71,6 +71,38 @@ def find_program(platform: str, data: list[dict], handle: str) -> dict:
     raise LookupError(f"program {handle!r} not found on {platform}.{hint}")
 
 
+def search_programs(
+    term: str, platforms: tuple[str, ...] = PLATFORMS, data_dir: str | None = None, limit: int = 20
+) -> list[dict]:
+    """Find public programs by name, handle or in-scope asset, across platforms."""
+    t = term.lower()
+    hits: list[dict] = []
+    for platform in platforms:
+        path = f"{data_dir}/{platform}_data.json" if data_dir else None
+        for e in load_btd(platform, path):
+            keys = " ".join(_program_key(platform, e))
+            assets = " ".join(
+                str(a.get("asset_identifier") or a.get("uri") or a.get("target") or a.get("endpoint") or "")
+                for a in e.get("targets", {}).get("in_scope", [])
+            ).lower()
+            where = "name" if t in keys else ("asset" if t in assets else None)
+            if where:
+                handle = e.get("handle") or e.get("id") or str(e.get("url", "")).rstrip("/").rsplit("/", 1)[-1]
+                bounty = e.get("offers_bounties", e.get("max_bounty", e.get("max_payout")))
+                hits.append(
+                    {
+                        "platform": platform,
+                        "handle": handle,
+                        "name": str(e.get("name", "")).strip(),
+                        "match": where,
+                        "bounty": bool(bounty) if bounty is not None else None,
+                        "in_scope": len(e.get("targets", {}).get("in_scope", [])),
+                    }
+                )
+    hits.sort(key=lambda h: (h["match"] != "name", h["platform"], h["handle"]))
+    return hits[:limit]
+
+
 def _asset_fields(platform: str, a: dict) -> tuple[str, bool | None]:
     if platform == "hackerone":
         return a.get("asset_identifier", ""), a.get("eligible_for_bounty")

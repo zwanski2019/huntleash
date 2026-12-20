@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "huntleash": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/zwanski2019/huntleash",
+        "huntleash",
+        "mcp"
+      ]
+    }
+  }
+}

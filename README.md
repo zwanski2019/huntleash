@@ -1,8 +1,121 @@
+<!-- mcp-name: io.github.zwanski2019/huntleash -->
 # huntleash
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![MCP server](https://img.shields.io/badge/MCP-server-8A2BE2.svg)](#install-in-30-seconds)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757.svg)](#install-in-30-seconds)
+[![Release](https://img.shields.io/github/v/release/zwanski2019/huntleash?include_prereleases)](https://github.com/zwanski2019/huntleash/releases)
 
 **A scope firewall for AI hacking agents.** It pulls a bug bounty program's live scope from HackerOne, Bugcrowd, Intigriti or YesWeHack, then stops your agent from touching anything outside it. It checks at the tool call (Claude Code hook), at the wire (mitmproxy) and on request (MCP).
 
 AI agents are fast, literal and happy to follow a redirect into someone else's infrastructure. One out-of-scope scan can get a report closed or an account banned. Scope written in a prompt gets forgotten. huntleash enforces it in code instead.
+
+![huntleash blocking an out-of-scope target](docs/demo.gif)
+
+<sub>Recorded against the `acme` test program in [`tests/fixtures`](tests/fixtures), hence the `--data` flags. On a real program, drop them and huntleash downloads the live scope.</sub>
+
+## Install in 30 seconds
+
+You need Python 3.11+ and git. [uv](https://docs.astral.sh/uv/) makes everything below a one-liner (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
+
+**Try it without installing**
+
+```bash
+uvx --from git+https://github.com/zwanski2019/huntleash huntleash --help
+```
+
+**Install the CLI**
+
+```bash
+uv tool install git+https://github.com/zwanski2019/huntleash
+# or
+pipx install git+https://github.com/zwanski2019/huntleash
+```
+
+**Claude Code plugin** (skill + MCP server, + hook)
+
+```
+/plugin marketplace add zwanski2019/huntleash
+/plugin install huntleash@huntleash
+```
+
+This gives you the `PreToolUse` hook that blocks out-of-scope tool calls, the hunting skill and the MCP server. The hook has zero dependencies and runs even if `huntleash` is not on your PATH.
+
+Prefer to wire it yourself? `huntleash init-claude` prints the hook and MCP entries to paste into `.claude/settings.json` and `.mcp.json`. It never edits your files.
+
+**Wire-level enforcement** (optional, for `huntleash proxy`)
+
+```bash
+uv tool install "huntleash[proxy] @ git+https://github.com/zwanski2019/huntleash"
+```
+
+<details>
+<summary><b>MCP server for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, Codex, Gemini CLI</b></summary>
+
+**Claude Code** (MCP only, without the plugin)
+
+```bash
+claude mcp add huntleash -- uvx --from git+https://github.com/zwanski2019/huntleash huntleash mcp
+```
+
+**Claude Desktop, Cursor, Windsurf, Gemini CLI.** Add this to `claude_desktop_config.json`, `~/.cursor/mcp.json`, `~/.codeium/windsurf/mcp_config.json` or `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "huntleash": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/zwanski2019/huntleash",
+        "huntleash",
+        "mcp"
+      ]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "huntleash": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/zwanski2019/huntleash",
+        "huntleash",
+        "mcp"
+      ]
+    }
+  }
+}
+```
+
+**Codex** (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.huntleash]
+command = "uvx"
+args = ["--from", "git+https://github.com/zwanski2019/huntleash", "huntleash", "mcp"]
+```
+
+If you installed the CLI, `"command": "huntleash", "args": ["mcp"]` works everywhere too.
+
+</details>
+
+**Quickstart**
+
+```bash
+huntleash search acme                        # find the program's handle
+huntleash import hackerone acme --rate 5     # load its live scope
+huntleash check-cmd "nuclei -u https://blog.acme.com"
+huntleash doctor                             # check that policy, hook, MCP and proxy are set up
+```
 
 ```
 $ huntleash import hackerone acme --header "X-HackerOne-Research: zwanski" --rate 5
@@ -38,32 +151,11 @@ $ huntleash check "http://www.acme.com@evil.example/" "http://0xcb007142/"
 
 Verdicts are `allow`, `deny` or `ask`. Ambiguous cases go to a human, such as the apex of a wildcard or a host-wide scan against a path-limited asset.
 
-## Install
-
-```bash
-pipx install "git+https://github.com/zwanski2019/huntleash"
-# optional extras
-pipx inject huntleash mitmproxy      # for `huntleash proxy`
-pipx inject huntleash mcp            # for `huntleash mcp`
-```
-
-### As a Claude Code plugin (hook + skill, nothing else to install)
-
-```
-/plugin marketplace add zwanski2019/huntleash
-/plugin install huntleash@huntleash
-```
-
-The hook has zero dependencies and runs straight from the plugin if `huntleash` isn't on your PATH.
-
-### Manual Claude Code setup
-
-`huntleash init-claude` prints the `PreToolUse` hook and `mcpServers` entries to paste into `.claude/settings.json` and `.mcp.json`. It never edits your files.
-
 ## Use
 
 ```bash
 # 1. load scope (public programs need no account; data from arkadiyt/bounty-targets-data)
+huntleash search <company or domain>        # find the handle across all 4 platforms
 huntleash import hackerone <handle>          # or bugcrowd / intigriti / yeswehack (handle, id or URL)
 H1_USERNAME=you H1_TOKEN=... huntleash import h1-api <private-handle>
 
@@ -80,6 +172,9 @@ huntleash check-cmd "<shell command>"
 
 # 4. prove what your agent did
 huntleash verify-log .huntleash/evidence.jsonl
+
+# anything not working?
+huntleash doctor                             # policy, DNS checks, hook, MCP SDK, mitmproxy
 ```
 
 Several programs can be loaded at once. A target is allowed if any loaded program allows it, and that program's headers and rate limit apply.
@@ -105,10 +200,6 @@ The proxy appends every request, verdict and response to `.huntleash/evidence.js
 
 Public scope data comes from [arkadiyt/bounty-targets-data](https://github.com/arkadiyt/bounty-targets-data).
 
-## License
-
-MIT © Mohamed Zwanski ([@zwanski2019](https://github.com/zwanski2019))
-
 ## Authorization and operational limits
 
 huntleash is a technical enforcement layer, not a substitute for reading the current program policy or obtaining permission. Import fresh scope before each engagement, verify asset ownership and exclusions, and treat ambiguous decisions as a reason to stop and ask a human. Free-text restrictions are retained as notes and are not automatically enforced; review them before testing.
@@ -131,3 +222,7 @@ For issues, include a minimal reproduction, expected versus actual behavior, rel
 - **Force a fresh scope download when needed.** Public scope imports may reuse a local cache for up to six hours. To force a fresh download, remove the relevant `{platform}_data.json` file from the cache directory (default `~/.cache/huntleash`, or the directory configured by `HUNTLEASH_CACHE`) before importing. Always compare the result with the live program page.
 - **Reapply manual controls after re-import.** Importing replaces the stored program entry. Re-add and verify any manual out-of-scope exclusions, required headers, and rate limits with `scope add-out`, `scope header`, `scope rate`, and `scope show` after each refresh.
 - **Restart the proxy after policy changes.** The running proxy loads its policy at startup. Stop and restart it after importing or editing scope, then verify the active routing and policy before sending target traffic.
+
+## License
+
+MIT © Mohamed Zwanski ([@zwanski2019](https://github.com/zwanski2019))
