@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- CONTRIBUTING.md, issue forms, pull request template and a social preview image.
+
 ## 0.2.0 (2026-12-20)
 
 ### Added

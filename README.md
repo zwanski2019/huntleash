@@ -6,6 +6,7 @@
 [![MCP server](https://img.shields.io/badge/MCP-server-8A2BE2.svg)](#install-in-30-seconds)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757.svg)](#install-in-30-seconds)
 [![Release](https://img.shields.io/github/v/release/zwanski2019/huntleash?include_prereleases)](https://github.com/zwanski2019/huntleash/releases)
+[![GitHub stars](https://img.shields.io/github/stars/zwanski2019/huntleash?style=social)](https://github.com/zwanski2019/huntleash/stargazers)
 
 **A scope firewall for AI hacking agents.** It pulls a bug bounty program's live scope from HackerOne, Bugcrowd, Intigriti or YesWeHack, then stops your agent from touching anything outside it. It checks at the tool call (Claude Code hook), at the wire (mitmproxy) and on request (MCP).
 
@@ -222,6 +223,15 @@ For issues, include a minimal reproduction, expected versus actual behavior, rel
 - **Force a fresh scope download when needed.** Public scope imports may reuse a local cache for up to six hours. To force a fresh download, remove the relevant `{platform}_data.json` file from the cache directory (default `~/.cache/huntleash`, or the directory configured by `HUNTLEASH_CACHE`) before importing. Always compare the result with the live program page.
 - **Reapply manual controls after re-import.** Importing replaces the stored program entry. Re-add and verify any manual out-of-scope exclusions, required headers, and rate limits with `scope add-out`, `scope header`, `scope rate`, and `scope show` after each refresh.
 - **Restart the proxy after policy changes.** The running proxy loads its policy at startup. Stop and restart it after importing or editing scope, then verify the active routing and policy before sending target traffic.
+
+## More tools by @zwanski2019
+
+- [forkgap](https://github.com/zwanski2019/forkgap): find the forks, release branches and vendored copies a security fix never reached
+- [patchsiblings](https://github.com/zwanski2019/patchsiblings): learn bug patterns from a repo's own security fixes and find the unfixed siblings at HEAD
+- [racepwn](https://github.com/zwanski2019/racepwn): HTTP/2 single-packet race condition harness (last-byte sync)
+- [ssrfmap](https://github.com/zwanski2019/ssrfmap): blind SSRF detection with Interactsh out-of-band callback correlation
+- [subtak](https://github.com/zwanski2019/subtak): subdomain takeover verification scanner
+- [routez](https://github.com/zwanski2019/routez): API route fuzzer with a recon playbook engine and web GUI
 
 ## License
 
